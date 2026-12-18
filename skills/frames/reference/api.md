@@ -21,9 +21,9 @@ Success responses return the JSON body directly. Errors use
 
 Validation failures may include `errors[]` with `{ field?, code, detail }`.
 
-Authenticate first — see [`auth.md`](./auth.md). Use the shared agent/MCP
-Hostedenv auth (`/auth/sign-in`, `/auth/sign-up`, `/api/auth/oauth/*`,
-`/.well-known/oauth-protected-resource`). Do **not** use `/cli/auth`.
+Authenticate first — see [`auth.md`](./auth.md). Prefer production **device
+login** (`POST /auth/device/start` → open URL → poll `/auth/device/token`).
+Do **not** use `/cli/auth` or Clerk JWT scraping.
 
 This reference covers **personal Frames** (`/frames`). Do not use
 organization-scoped frame paths.

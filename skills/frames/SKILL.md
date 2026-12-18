@@ -8,7 +8,7 @@ description: >-
   documents, HTML pages, or files as Frames.
 metadata:
   author: hostedenv
-  version: "0.4.4"
+  version: "0.5.1"
   homepage: https://github.com/hostedenv/skills.hostedenv.com
   product: https://hostedenv.com/products/frames
 ---
@@ -36,52 +36,61 @@ npx skills add hostedenv/skills.hostedenv.com
 
 ## 1. Authentication (do this first)
 
-Every mutating or private Frames call needs a Bearer token. Use the **same
-Hostedenv auth as MCP / agents** — **not** the CLI OAuth flow. Do not assume
-`henv` is installed. Do not invent tokens or paste secrets into chat.
-
-### Fixed product domain
-
-```text
-https://hostedenv.com
-```
-
-| Purpose | URL |
-|---------|-----|
-| Sign-in | `https://hostedenv.com/auth/sign-in` |
-| Sign-up | `https://hostedenv.com/auth/sign-up` |
-| API root | `https://hostedenv.com/api` |
-| Agent/MCP OAuth metadata | `https://hostedenv.com/.well-known/oauth-protected-resource` |
-
-**Do not use** `/cli/auth` or `/api/auth/cli/*` (CLI-only).
-
-### What the agent must do
-
-1. Before the first Frames API call, authenticate via
-   [`reference/auth.md`](./reference/auth.md):
-   - open **`/auth/sign-in`** or **`/auth/sign-up`** (or social start
-     `/api/auth/oauth/{provider}/start`), **or**
-   - follow MCP discovery at `/.well-known/oauth-protected-resource`
-   - then `POST /api/auth/oauth/complete` (or login API if the user opts in)
-2. Tell the user:
-   - **No session** → complete **sign-in** or **sign-up**.
-   - **Already signed in** → continue / confirm on Hostedenv.
-3. Keep `token` / `sessionId` in memory only; **never** print, log, commit, or
-   paste them into chat. Full rules: [`reference/auth.md`](./reference/auth.md)
-   → **Security rules for agents**.
-4. On `401`, try refresh **once** with `sessionId`; if it fails, clear secrets
-   and re-auth.
-
-### After auth — calling the API
+Production auth is **device login** on `https://hostedenv.com` (curl-friendly).
+Do **not** use `/cli/auth`, `henv`, DevTools JWT scraping, or
+`/api/auth/oauth/complete`. Do not invent tokens or paste secrets into chat.
+Details: [`reference/auth.md`](./reference/auth.md).
 
 ```bash
 API="https://hostedenv.com"
-TOKEN="<access token from /api/auth/oauth/complete or login>"
-auth=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
 ```
 
-Optional headless fallback only if the user already supplies a token:
-`HOSTEDENV_TOKEN` (never commit or echo).
+### Agent recipe (required before private Frames calls)
+
+1. If `HOSTEDENV_TOKEN` is already set and `GET $API/api/auth/me` works, reuse it.
+2. Otherwise:
+
+```bash
+# Start — never echo deviceCode/token
+START=$(curl -sS -X POST "$API/api/auth/device/start" \
+  -H "Content-Type: application/json" \
+  -d '{"clientName":"frames-skill"}')
+DEVICE_CODE=$(printf '%s' "$START" | jq -r .deviceCode)
+VERIFY_URL=$(printf '%s' "$START" | jq -r .verificationUriComplete)
+
+# Open the URL for the user (or tell them to open it and click Autorizar)
+open "$VERIFY_URL" 2>/dev/null || true
+
+# Poll until approved (202 pending → keep waiting)
+while true; do
+  RES=$(curl -sS -w "\n%{http_code}" -X POST "$API/api/auth/device/token" \
+    -H "Content-Type: application/json" \
+    -d "{\"deviceCode\":\"$DEVICE_CODE\"}")
+  HTTP=$(printf '%s' "$RES" | tail -n1)
+  BODY=$(printf '%s' "$RES" | sed '$d')
+  STATUS=$(printf '%s' "$BODY" | jq -r .status)
+  if [ "$HTTP" = "200" ] && [ "$STATUS" = "approved" ]; then
+    TOKEN=$(printf '%s' "$BODY" | jq -r .token)
+    SESSION_ID=$(printf '%s' "$BODY" | jq -r .sessionId)
+    break
+  fi
+  if [ "$STATUS" != "pending" ]; then
+    echo "device login failed: $STATUS" >&2
+    break
+  fi
+  sleep 2
+done
+
+auth=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
+curl -sS "${auth[@]}" "$API/api/auth/me" >/dev/null
+```
+
+3. Keep `TOKEN` / `SESSION_ID` / `DEVICE_CODE` in memory only — never print them.
+4. On `401`, `POST $API/api/auth/refresh` once with `{"sessionId":"$SESSION_ID"}`;
+   if that fails, clear secrets and restart device login.
+
+Headless fallback only when the user already exported `HOSTEDENV_TOKEN`
+(API key / CI). Prefer device login whenever a human can approve in the browser.
 
 ---
 
@@ -146,11 +155,11 @@ curl -sS "$API/api/public/frames/$PUBLIC_ID"
 
 ## 4. Agent behavior checklist
 
-1. **Auth first** — same Hostedenv agent/MCP auth
-   (`/auth/sign-in` · `/auth/sign-up` · `/api/auth/oauth/*` · well-known).
+1. **Auth first** — device login
+   (`POST /api/auth/device/start` → open URL → poll `/api/auth/device/token`).
    Never `/cli/auth`. No `henv` required.
-2. **Security** — never expose `token` / `sessionId` / passwords; no secrets in
-   chat/logs. See [`reference/auth.md`](./reference/auth.md) security rules.
+2. **Security** — never expose `token` / `sessionId` / `deviceCode`; no secrets
+   in chat/logs. See [`reference/auth.md`](./reference/auth.md) security rules.
 3. Use **personal** `/api/frames` only — never org-scoped frame routes.
 4. Default `visibility=private` until asked to publish.
 5. Respect `/api/frames/usage` quotas.
@@ -165,8 +174,7 @@ curl -sS "$API/api/public/frames/$PUBLIC_ID"
 |----------|-----|
 | Frames product | https://hostedenv.com/products/frames |
 | Frames library (signed-in) | https://hostedenv.com/frames |
-| Sign-in / sign-up | https://hostedenv.com/auth/sign-in · /auth/sign-up |
-| Agent/MCP OAuth metadata | https://hostedenv.com/.well-known/oauth-protected-resource |
+| Device login | https://hostedenv.com/auth/device |
 | HTTP API root | https://hostedenv.com/api |
 | Auth reference | [`reference/auth.md`](./reference/auth.md) |
 | API reference | [`reference/api.md`](./reference/api.md) |

@@ -1,7 +1,7 @@
 # Frames — authentication reference
 
-Frames uses **Hostedenv identity** — the same auth surface as **MCP and other
-agents**. Do **not** use the Hostedenv **CLI** OAuth (`/cli/auth`,
+Frames uses **Hostedenv identity**. Prefer **device login** for agents, skills,
+and curl. Do **not** use the Hostedenv **CLI loopback** OAuth (`/cli/auth`,
 `/api/auth/cli/*`). Do not invent or hard-code tokens.
 
 ## Fixed domain
@@ -9,139 +9,79 @@ agents**. Do **not** use the Hostedenv **CLI** OAuth (`/cli/auth`,
 | Purpose | URL |
 |---------|-----|
 | Product / API host | `https://hostedenv.com` |
-| Sign-in (web) | `https://hostedenv.com/auth/sign-in` |
-| Sign-up (web) | `https://hostedenv.com/auth/sign-up` |
+| Device login (browser) | `https://hostedenv.com/auth/device` |
 | API root | `https://hostedenv.com/api` |
-| OAuth protected-resource metadata (MCP / agents) | `https://hostedenv.com/.well-known/oauth-protected-resource` |
+| OAuth protected-resource metadata (MCP) | `https://hostedenv.com/.well-known/oauth-protected-resource` |
 
 Use this host for production Frames work. Only change the host if the user
 explicitly asks for a local or staging environment.
 
 ---
 
-## Shared agent / MCP / skills auth (use this)
+## Preferred: device login (production — curl / agents / skills)
 
-Skills, MCP clients, and other agents share these Hostedenv routes — **not**
-the CLI loopback flow.
+Live on `https://hostedenv.com`. No Clerk JWT scraping. No API key required for
+interactive use.
 
-### A. Interactive web (preferred for humans)
+### 1. Start
 
-1. Before the first private Frames call, open the browser to Hostedenv auth:
-   - No account → `https://hostedenv.com/auth/sign-up`
-   - Existing account → `https://hostedenv.com/auth/sign-in`
-2. Tell the user clearly:
-   - **No session** → complete **sign-in** or **sign-up**.
-   - **Already signed in** → they may only need to confirm / continue.
-3. After the browser has an active Hostedenv/Clerk session, obtain an API
-   session token:
-
-   ```http
-   POST https://hostedenv.com/api/auth/oauth/complete
-   Authorization: Bearer <clerk-session-jwt>
-   Accept: application/json
-   ```
-
-   Successful body (shape):
-
-   ```json
-   {
-     "token": "…",
-     "sessionId": "…",
-     "user": { "id": "…", "email": "…", "name": "…" }
-   }
-   ```
-
-4. Use `token` as `Authorization: Bearer <token>` on Frames API calls.
-5. Keep `token` / `sessionId` in memory only — never print them.
-
-Optional `redirect_url` on sign-in/sign-up can return the user to a page you
-control after auth (URL-encoded query param supported by the platform pages).
-
-### B. Social OAuth (same pages / APIs as the platform)
-
-Providers: `github` | `google` | `microsoft` | `apple`.
-
-1. Start (redirect the user):
-
-   ```http
-   GET https://hostedenv.com/api/auth/oauth/{provider}/start?redirect_uri=<callback>
-   ```
-
-2. Hostedenv completes provider login and lands on the platform OAuth callback
-   path (`/auth/oauth/callback` via `/api/auth/oauth/callback`).
-3. With an active Clerk session, call `POST /api/auth/oauth/complete` as above.
-
-Do not send the user through `/cli/auth`.
-
-### C. MCP-style OAuth discovery
-
-MCP and compatible agents can discover the auth server from:
-
-```http
-GET https://hostedenv.com/.well-known/oauth-protected-resource
+```bash
+curl -sS -X POST https://hostedenv.com/api/auth/device/start \
+  -H "Content-Type: application/json" \
+  -d '{"clientName":"frames-skill"}'
 ```
 
-That metadata points at Hostedenv’s configured auth server (Clerk). After the
-client obtains a Bearer credential accepted by Hostedenv, call Frames with the
-same `Authorization: Bearer …` header used for MCP (`POST /api/mcp`).
+Response shape:
 
-### D. Email / password API (when the user opts in)
-
-Only if the user explicitly wants password auth in-band (no browser):
-
-```http
-POST https://hostedenv.com/api/auth/login
-Content-Type: application/json
-
-{ "email": "…", "password": "…" }
+```json
+{
+  "deviceCode": "dc_…",
+  "userCode": "ABCD-1234",
+  "verificationUri": "https://hostedenv.com/auth/device",
+  "verificationUriComplete": "https://hostedenv.com/auth/device?user_code=ABCD-1234",
+  "interval": 2,
+  "expiresIn": 600
+}
 ```
 
-Register:
+### 2. Open the browser URL
 
-```http
-POST https://hostedenv.com/api/auth/register
-Content-Type: application/json
+Tell the user to open `verificationUriComplete` (or open it for them). They
+sign in if needed and click **Autorizar**.
+
+### 3. Poll until approved
+
+```bash
+curl -sS -X POST https://hostedenv.com/api/auth/device/token \
+  -H "Content-Type: application/json" \
+  -d "{\"deviceCode\":\"$DEVICE_CODE\"}"
 ```
 
-Prefer web sign-in/sign-up (A) or social OAuth (B) over asking for passwords in
-chat.
+- `202` + `{ "status": "pending" }` → wait `interval` seconds and retry
+- `200` + `{ "status": "approved", "token", "sessionId", "user" }` → done
+- `400` denied / expired / consumed → stop and restart from step 1
 
-### E. Refresh
-
-```http
-POST https://hostedenv.com/api/auth/refresh
-Content-Type: application/json
-
-{ "sessionId": "…" }
-```
-
-On `401`, try refresh **once**; if it fails, clear credentials and re-auth
-(A–D). Sanity check: `GET https://hostedenv.com/api/auth/me`.
-
----
-
-## Do not use (CLI-only)
-
-These exist for the Hostedenv CLI (`henv`), **not** for skills / MCP / agents:
-
-- `https://hostedenv.com/cli/auth`
-- `POST /api/auth/cli/authorize`
-- `POST /api/auth/cli/exchange`
-
----
-
-## Calling Frames after auth
+### 4. Call Frames
 
 ```bash
 API="https://hostedenv.com"
 auth=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
-
 curl -sS "${auth[@]}" "$API/api/auth/me"
 curl -sS "${auth[@]}" "$API/api/frames"
 ```
 
-Public/unlisted share links (`GET /api/public/frames/:publicId`) need **no**
-Bearer token.
+### 5. Refresh
+
+```bash
+curl -sS -X POST https://hostedenv.com/api/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d "{\"sessionId\":\"$SESSION_ID\"}"
+```
+
+On `401`, try refresh **once**; if it fails, clear credentials and re-run device
+login.
+
+Keep `token` / `sessionId` / `deviceCode` in memory only — never print them.
 
 ---
 
@@ -153,49 +93,50 @@ Only when the user already has a token (CI / headless):
 export HOSTEDENV_TOKEN='…'
 ```
 
-Never commit, log, or echo the value. Prefer interactive web / OAuth whenever
-possible. Frames in this skill are personal — authorize as the end user.
+Never commit, log, or echo the value. Prefer device login whenever a human can
+approve in the browser.
+
+---
+
+## Do not use (CLI loopback only)
+
+These exist for the Hostedenv CLI local callback, **not** for skills / agents:
+
+- `https://hostedenv.com/cli/auth`
+- `POST /api/auth/cli/authorize`
+- `POST /api/auth/cli/exchange`
+
+Avoid asking the user to run DevTools snippets or paste Clerk JWTs.
+
+---
+
+## Legacy: oauth/complete
+
+`POST /api/auth/oauth/complete` with a Clerk session JWT remains for in-browser
+apps. Skills should **not** depend on it.
 
 ---
 
 ## Security rules for agents (mandatory)
 
-Treat these as hard constraints.
-
 ### Secrets hygiene
 
-- **Never** print, quote, summarize, or paste `token`, `sessionId`, provider
-  codes, passwords, or `HOSTEDENV_TOKEN` into chat, screenshots, commits, issue
-  bodies, or tool logs.
-- If a command would echo secrets (`curl -v`, `set -x`, dumping env), strip
-  `Authorization` and secret fields from anything shown to the user.
+- **Never** print, quote, summarize, or paste `token`, `sessionId`, `deviceCode`,
+  passwords, or `HOSTEDENV_TOKEN` into chat, screenshots, commits, or logs.
+- If a command would echo secrets (`curl -v`, `set -x`), strip `Authorization`
+  and secret fields from anything shown to the user.
 - Store credentials only in **process memory** (or a short-lived env var the
-  agent controls). Do not write them into the workspace or skill docs unless
-  the user explicitly asks to persist them securely.
-- When debugging auth failures, report only high-level status (`401`,
-  “complete failed”) — never the secret values.
-
-### Browser / OAuth hygiene
-
-- Send humans to **`/auth/sign-in`**, **`/auth/sign-up`**, or
-  **`/api/auth/oauth/{provider}/start`** — never `/cli/auth`.
-- Prefer Hostedenv-hosted pages so sign-in/sign-up and authorize stay on
-  `https://hostedenv.com`.
-- Do not reuse authorization codes or one-shot tickets across attempts.
-- On auth failure, clear in-memory credentials and start over.
+  agent controls).
 
 ### Session lifetime
 
-- Prefer re-auth over long-lived copied tokens.
+- Prefer re-auth (device login) over long-lived copied tokens.
 - Refresh at most once per `401`; then clear and re-auth.
 - Do not share one Bearer token across unrelated users or machines.
 
 ### User interaction
 
-- Never ask for passwords or raw tokens in chat when web OAuth / sign-in is
-  available.
-- Explain that authentication happens on **Hostedenv** in the browser (or via
-  the shared agent/MCP OAuth APIs) — the agent only receives a Bearer session
-  afterward.
+- Send humans to **`verificationUriComplete`** — one confirm click.
+- Never ask for passwords or raw tokens in chat when device login is available.
 - If the user refuses auth, stop private Frames calls rather than inventing
   credentials.
