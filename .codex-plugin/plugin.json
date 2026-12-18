@@ -1,7 +1,7 @@
 {
   "name": "hostedenv",
-  "version": "0.2.0",
-  "description": "Official Hostedenv agent plugin: MCP for orgs, members, teams, and Frames, plus platform and Frames skills.",
+  "version": "0.2.1",
+  "description": "Official Hostedenv agent plugin: MCP-only for orgs, members, teams, and Frames, plus platform and Frames skills.",
   "author": {
     "name": "Hostedenv",
     "url": "https://hostedenv.com"
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Hostedenv",
     "shortDescription": "Hostedenv MCP (orgs, members, teams, frames) plus skills.",
-    "longDescription": "Connect agents to Hostedenv via Streamable HTTP MCP at https://hostedenv.com/api/mcp (organizations, members, teams, Frames). Skills cover auth, MCP vs REST, and the Frames MCP tool surface.",
+    "longDescription": "Connect agents to Hostedenv via Streamable HTTP MCP at https://hostedenv.com/api/mcp (organizations, members, teams, Frames). Skills are MCP-only: auth, scope, and the Frames tool surface.",
     "developerName": "Hostedenv",
     "category": "Developer Tools",
     "capabilities": [

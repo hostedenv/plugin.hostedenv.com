@@ -60,8 +60,8 @@ Then reload Cursor and authenticate the Hostedenv MCP server.
 
 | Skill | Description |
 |-------|-------------|
-| [`hostedenv`](./skills/hostedenv/) | Platform auth, MCP vs REST; MCP scope = orgs, members, teams, frames |
-| [`frames`](./skills/frames/) | **Frames** — MCP-first (personal + org); REST fallback |
+| [`hostedenv`](./skills/hostedenv/) | Platform MCP auth; scope = orgs, members, teams, frames |
+| [`frames`](./skills/frames/) | **Frames** — MCP only (personal + org) |
 
 ## Repository layout
 
@@ -74,16 +74,17 @@ assets/logo.png
 skills/
   hostedenv/
     SKILL.md
-    reference/   # auth, mcp-vs-rest
+    reference/   # auth, mcp-scope
   frames/
     SKILL.md
-    reference/   # mcp tools, REST api, auth
+    reference/   # mcp tools, auth
 AGENTS.md
 ```
 
 ## MCP scope (current)
 
 Organizations · members/invitations · teams · frames (full service).  
+**Plugin agents are MCP-only** — no REST fallback in skills.  
 Catalog: https://hostedenv.com/mcp/docs/tools
 
 Authoring rules: [AGENTS.md](./AGENTS.md).

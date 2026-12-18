@@ -6,49 +6,58 @@ Source of truth for live names and schemas: the connected MCP session’s
 **Endpoint:** `POST https://hostedenv.com/api/mcp` (Streamable HTTP)  
 **Auth:** client OAuth / `mcp_auth` (no Bearer in `mcp.json`)
 
-Prefer these tools over REST whenever MCP is connected. They call the same use
-cases as `/api/frames` and `/api/organizations/:orgId/frames`.
+Agents must use these tools only — no REST/curl for Frames.
+
+## Types
+
+| Field | Values |
+|-------|--------|
+| `kind` | `message` \| `context` \| `result` \| `document` \| `file` \| `html` |
+| `status` | `draft` \| `published` \| `archived` |
+| `visibility` | `private` \| `unlisted` \| `public` |
+
+Ownership is **XOR**: personal (`ownerUserId`) or organization (`organizationId`).
 
 ## Personal
 
-| Tool | Mirrors |
+| Tool | Purpose |
 |------|---------|
-| `list_frames` | `GET /api/frames` (optional filters: `kind`, `status`, `visibility`, `query`) |
-| `get_frames_usage` | `GET /api/frames/usage` |
-| `create_frame` | `POST /api/frames` |
+| `list_frames` | List personal frames (optional `kind`, `status`, `visibility`, `query`) |
+| `get_frames_usage` | Personal quotas |
+| `create_frame` | Create personal frame (optional initial `file`) |
 
 ## Organization
 
-| Tool | Mirrors |
+| Tool | Purpose |
 |------|---------|
-| `list_organization_frames` | `GET /api/organizations/:orgId/frames` |
-| `create_organization_frame` | `POST /api/organizations/:orgId/frames` |
-| `get_organization_frames_usage` | `GET /api/organizations/:orgId/frames/usage` |
+| `list_organization_frames` | List org frames |
+| `create_organization_frame` | Create org frame |
+| `get_organization_frames_usage` | Org quotas |
 
 Requires `organizationId` and `frames:*` scopes on the org.
 
 ## Shared frame ops (personal or org-owned)
 
-| Tool | Mirrors |
+| Tool | Purpose |
 |------|---------|
-| `get_frame` | `GET /api/frames/:frameId` |
-| `update_frame` | `PATCH /api/frames/:frameId` |
-| `delete_frame` | `DELETE /api/frames/:frameId` |
-| `list_frame_versions` | `GET /api/frames/:frameId/versions` |
-| `create_frame_version` | `POST /api/frames/:frameId/versions` |
-| `list_frame_files` | `GET /api/frames/:frameId/files` |
-| `put_frame_file` | `PUT /api/frames/:frameId/files` (`path`, `contentBase64`, optional `contentType`) |
-| `create_frame_upload_url` | `POST /api/frames/:frameId/files` (presigned PUT) |
-| `get_frame_file` | download as `{ path, contentType, contentLength, etag, contentBase64 }` |
-| `create_frame_download_url` | presigned GET (like `?redirect=1`) |
-| `delete_frame_file` | `DELETE /api/frames/:frameId/files/:path` |
-| `list_frame_comments` | `GET /api/frames/:frameId/comments` |
-| `create_frame_comment` | `POST /api/frames/:frameId/comments` |
-| `update_frame_comment` | `PATCH /api/frames/:frameId/comments/:commentId` |
-| `delete_frame_comment` | `DELETE /api/frames/:frameId/comments/:commentId` |
-| `get_public_frame` | `GET /api/public/frames/:publicId` (public/unlisted metadata) |
+| `get_frame` | Get frame metadata |
+| `update_frame` | Update metadata / publish |
+| `delete_frame` | Delete frame and objects |
+| `list_frame_versions` | List versions |
+| `create_frame_version` | Open next version |
+| `list_frame_files` | List files (optional `version`) |
+| `put_frame_file` | Upload JSON (`path`, `contentBase64`, optional `contentType`) |
+| `create_frame_upload_url` | Presigned PUT URL |
+| `get_frame_file` | Download as `{ path, contentType, contentLength, etag, contentBase64 }` |
+| `create_frame_download_url` | Presigned GET URL |
+| `delete_frame_file` | Delete file from current version |
+| `list_frame_comments` | List comments |
+| `create_frame_comment` | Create comment |
+| `update_frame_comment` | Update comment |
+| `delete_frame_comment` | Delete comment |
+| `get_public_frame` | Public/unlisted metadata by `publicId` |
 
-## Typical MCP workflows
+## Typical workflows
 
 1. **Create + upload (personal):** `create_frame` → `put_frame_file` → `list_frame_files`
 2. **Publish share link:** `update_frame` with `status=published`, `visibility=unlisted` → share `publicId` / `get_public_frame`
@@ -59,4 +68,5 @@ Requires `organizationId` and `frames:*` scopes on the org.
 
 - File bodies over MCP use **base64** (`contentBase64` in / out).
 - Quotas: personal via `get_frames_usage`; org via `get_organization_frames_usage`.
+- Soft quotas: personal 50 frames / 1 GiB; organization 500 / 20 GiB.
 - Errors use the same problem shape as the HTTP API (`isError` + JSON problem).
