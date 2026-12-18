@@ -36,9 +36,8 @@ npx skills add hostedenv/skills.hostedenv.com
 
 ## 1. Authentication (do this first)
 
-Production auth is **device login** on `https://hostedenv.com` (curl-friendly).
-Do **not** use `/cli/auth`, `henv`, DevTools JWT scraping, or
-`/api/auth/oauth/complete`. Do not invent tokens or paste secrets into chat.
+Auth is **Hostedenv OAuth** (same AS as MCP/CLI) or an **API key**. Do not
+scrape browser JWTs or invent tokens. Never paste secrets into chat.
 Details: [`reference/auth.md`](./reference/auth.md).
 
 ```bash
@@ -48,49 +47,16 @@ API="https://hostedenv.com"
 ### Agent recipe (required before private Frames calls)
 
 1. If `HOSTEDENV_TOKEN` is already set and `GET $API/api/auth/me` works, reuse it.
-2. Otherwise:
+2. Otherwise ask the user to run `henv login` or create an API key in Minha conta,
+   then set `HOSTEDENV_TOKEN` (never echo the value).
+3. Call with Bearer only:
 
 ```bash
-# Start — never echo deviceCode/token
-START=$(curl -sS -X POST "$API/api/auth/device/start" \
-  -H "Content-Type: application/json" \
-  -d '{"clientName":"frames-skill"}')
-DEVICE_CODE=$(printf '%s' "$START" | jq -r .deviceCode)
-VERIFY_URL=$(printf '%s' "$START" | jq -r .verificationUriComplete)
-
-# Open the URL for the user (or tell them to open it and click Autorizar)
-open "$VERIFY_URL" 2>/dev/null || true
-
-# Poll until approved (202 pending → keep waiting)
-while true; do
-  RES=$(curl -sS -w "\n%{http_code}" -X POST "$API/api/auth/device/token" \
-    -H "Content-Type: application/json" \
-    -d "{\"deviceCode\":\"$DEVICE_CODE\"}")
-  HTTP=$(printf '%s' "$RES" | tail -n1)
-  BODY=$(printf '%s' "$RES" | sed '$d')
-  STATUS=$(printf '%s' "$BODY" | jq -r .status)
-  if [ "$HTTP" = "200" ] && [ "$STATUS" = "approved" ]; then
-    TOKEN=$(printf '%s' "$BODY" | jq -r .token)
-    SESSION_ID=$(printf '%s' "$BODY" | jq -r .sessionId)
-    break
-  fi
-  if [ "$STATUS" != "pending" ]; then
-    echo "device login failed: $STATUS" >&2
-    break
-  fi
-  sleep 2
-done
-
-auth=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
+auth=(-H "Authorization: Bearer $HOSTEDENV_TOKEN" -H "Content-Type: application/json")
 curl -sS "${auth[@]}" "$API/api/auth/me" >/dev/null
 ```
 
-3. Keep `TOKEN` / `SESSION_ID` / `DEVICE_CODE` in memory only — never print them.
-4. On `401`, `POST $API/api/auth/refresh` once with `{"sessionId":"$SESSION_ID"}`;
-   if that fails, clear secrets and restart device login.
-
-Headless fallback only when the user already exported `HOSTEDENV_TOKEN`
-(API key / CI). Prefer device login whenever a human can approve in the browser.
+4. On persistent `401`, clear the token and re-auth — do not invent credentials.
 
 ---
 
@@ -155,11 +121,9 @@ curl -sS "$API/api/public/frames/$PUBLIC_ID"
 
 ## 4. Agent behavior checklist
 
-1. **Auth first** — device login
-   (`POST /api/auth/device/start` → open URL → poll `/api/auth/device/token`).
-   Never `/cli/auth`. No `henv` required.
-2. **Security** — never expose `token` / `sessionId` / `deviceCode`; no secrets
-   in chat/logs. See [`reference/auth.md`](./reference/auth.md) security rules.
+1. **Auth first** — `HOSTEDENV_TOKEN` or ask the user to run `henv login`.
+2. **Security** — never expose tokens/refresh tokens; no secrets in chat/logs.
+   See [`reference/auth.md`](./reference/auth.md) security rules.
 3. Use **personal** `/api/frames` only — never org-scoped frame routes.
 4. Default `visibility=private` until asked to publish.
 5. Respect `/api/frames/usage` quotas.
@@ -174,7 +138,7 @@ curl -sS "$API/api/public/frames/$PUBLIC_ID"
 |----------|-----|
 | Frames product | https://hostedenv.com/products/frames |
 | Frames library (signed-in) | https://hostedenv.com/frames |
-| Device login | https://hostedenv.com/auth/device |
+| Sign in | https://hostedenv.com/auth/sign-in |
 | HTTP API root | https://hostedenv.com/api |
 | Auth reference | [`reference/auth.md`](./reference/auth.md) |
 | API reference | [`reference/api.md`](./reference/api.md) |

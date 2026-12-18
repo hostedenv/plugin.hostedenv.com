@@ -21,9 +21,8 @@ Success responses return the JSON body directly. Errors use
 
 Validation failures may include `errors[]` with `{ field?, code, detail }`.
 
-Authenticate first — see [`auth.md`](./auth.md). Prefer production **device
-login** (`POST /auth/device/start` → open URL → poll `/auth/device/token`).
-Do **not** use `/cli/auth` or Clerk JWT scraping.
+Authenticate first — see [`auth.md`](./auth.md). Prefer `HOSTEDENV_TOKEN`
+(API key) or `henv login` (OAuth). Do not scrape browser JWTs.
 
 This reference covers **personal Frames** (`/frames`). Do not use
 organization-scoped frame paths.
