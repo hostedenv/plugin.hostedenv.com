@@ -1,11 +1,12 @@
 # Authoring Hostedenv agent skills
 
-This repository is a **public skills package** for `npx skills`.
+This repository is the **public Hostedenv agent plugin** package (skills today;
+MCP / multi-client manifests next) for `npx skills` and compatible agents.
 
 ## Install (for users)
 
 ```bash
-npx skills add hostedenv/skills.hostedenv.com
+npx skills add hostedenv/plugin.hostedenv.com
 ```
 
 ## Layout

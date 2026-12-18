@@ -1,13 +1,13 @@
-# skills.hostedenv.com
+# plugin.hostedenv.com
 
-Canonical **SKILL.md** catalog for [Hostedenv](https://hostedenv.com) — agent
-skills for the open [skills](https://skills.sh/) ecosystem (Cursor, Claude Code,
-and other compatible agents).
+Hostedenv agent plugin package — skills (and soon MCP / multi-client plugin
+manifests) for Cursor, Claude Code, Codex, and the open
+[skills](https://skills.sh/) ecosystem.
 
 ## Install
 
 ```bash
-npx skills add hostedenv/skills.hostedenv.com
+npx skills add hostedenv/plugin.hostedenv.com
 ```
 
 The Skills CLI asks which agents should receive the skill (or pass
@@ -15,10 +15,10 @@ The Skills CLI asks which agents should receive the skill (or pass
 
 ```bash
 # List skills in this repo without installing
-npx skills add hostedenv/skills.hostedenv.com --list
+npx skills add hostedenv/plugin.hostedenv.com --list
 
 # Install for every detected agent, non-interactive
-npx skills add hostedenv/skills.hostedenv.com --all
+npx skills add hostedenv/plugin.hostedenv.com --all
 
 # Update later
 npx skills update

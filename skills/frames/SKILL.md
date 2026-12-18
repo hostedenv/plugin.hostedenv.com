@@ -9,7 +9,7 @@ description: >-
 metadata:
   author: hostedenv
   version: "0.5.1"
-  homepage: https://github.com/hostedenv/skills.hostedenv.com
+  homepage: https://github.com/hostedenv/plugin.hostedenv.com
   product: https://hostedenv.com/products/frames
 ---
 
@@ -29,7 +29,7 @@ user). Do not use organization-scoped frame routes.
 Install:
 
 ```bash
-npx skills add hostedenv/skills.hostedenv.com
+npx skills add hostedenv/plugin.hostedenv.com
 ```
 
 ---
