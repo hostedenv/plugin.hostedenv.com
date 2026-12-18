@@ -1,7 +1,7 @@
 {
   "name": "hostedenv",
-  "version": "0.1.0",
-  "description": "Official Hostedenv agent plugin: control-plane MCP, OAuth-ready HTTP config, and skills for platform APIs and Frames.",
+  "version": "0.2.1",
+  "description": "Official Hostedenv agent plugin: MCP-only for orgs, members, teams, and Frames, plus platform and Frames skills.",
   "author": {
     "name": "Hostedenv",
     "url": "https://hostedenv.com"
@@ -20,8 +20,8 @@
   "mcpServers": "./mcp.json",
   "interface": {
     "displayName": "Hostedenv",
-    "shortDescription": "Hostedenv MCP, platform skill, and Frames product skill.",
-    "longDescription": "Connect agents to the Hostedenv control plane via Streamable HTTP MCP at https://hostedenv.com/api/mcp. Skills cover platform authentication, MCP vs REST, and the Frames product API.",
+    "shortDescription": "Hostedenv MCP (orgs, members, teams, frames) plus skills.",
+    "longDescription": "Connect agents to Hostedenv via Streamable HTTP MCP at https://hostedenv.com/api/mcp (organizations, members, teams, Frames). Skills are MCP-only: auth, scope, and the Frames tool surface.",
     "developerName": "Hostedenv",
     "category": "Developer Tools",
     "capabilities": [
@@ -32,8 +32,8 @@
     "logo": "./assets/logo.png",
     "defaultPrompt": [
       "Authenticate to Hostedenv and list my organizations with MCP.",
-      "Should I use MCP or REST for this Hostedenv task?",
-      "Help me create and publish a personal Frame."
+      "List members and teams for my organization via MCP.",
+      "Create a Frame with MCP, upload index.md, and publish it unlisted."
     ]
   }
 }

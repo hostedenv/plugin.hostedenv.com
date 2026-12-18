@@ -1,27 +1,28 @@
 ---
 name: hostedenv
 description: >-
-  Authenticate to Hostedenv (OAuth, API keys, henv login) and choose between
-  MCP tools and the public HTTP API. Use when the user mentions Hostedenv,
-  hostedenv.com, HOSTEDENV_TOKEN, henv login, control plane, organizations,
-  environments, applications, Hostedenv MCP, or /api/mcp — before platform admin
-  work. For Frames objects, switch to the frames skill.
+  Authenticate to Hostedenv MCP (OAuth / mcp_auth) and operate organizations,
+  members, teams, and Frames via MCP tools only. Use when the user mentions
+  Hostedenv, hostedenv.com, control plane, organizations, members, teams,
+  Hostedenv MCP, or /api/mcp. For Frames product workflows, switch to the
+  frames skill.
 metadata:
   author: hostedenv
-  version: "0.1.0"
+  version: "0.2.1"
   homepage: https://github.com/hostedenv/plugin.hostedenv.com
   platform: https://hostedenv.com
 ---
 
 # Hostedenv (platform)
 
-[Hostedenv](https://hostedenv.com) is the control plane for organizations,
-applications, environments, solutions, standards, integrations, and related
-platform APIs. **This skill is platform-wide** — not a single product surface.
+[Hostedenv](https://hostedenv.com) is the control plane and product host. **This
+skill is platform-wide** — MCP auth and orientation.
 
-**Frames** is a separate product on the same platform. Use the **`frames`**
-skill for personal Frames (`/api/frames`). MCP today covers the control plane,
-not Frames — see [`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md).
+**Agents use MCP only.** Do not call the HTTP API or invent curl workflows for
+in-scope work. Scope today: organizations, members, teams, Frames. Details:
+[`reference/mcp-scope.md`](./reference/mcp-scope.md).
+
+**Frames** product flows: use the **`frames`** skill (also MCP-only).
 
 Install the full plugin (skills + MCP config):
 
@@ -33,68 +34,51 @@ npx skills add hostedenv/plugin.hostedenv.com
 
 ## 1. Authentication (do this first)
 
-Hostedenv uses one identity layer for MCP, REST, and the CLI. Details:
-[`reference/auth.md`](./reference/auth.md).
+Configure MCP URL only (`https://hostedenv.com/api/mcp`). Run the client’s
+OAuth / `mcp_auth` flow — **never** put Bearer tokens in `mcp.json`.
 
-```bash
-API="https://hostedenv.com"
-```
+Details: [`reference/auth.md`](./reference/auth.md).
 
-### Agent recipe
-
-1. **Interactive IDE clients (Cursor, Claude, Codex with plugin):** configure MCP
-   URL only (`https://hostedenv.com/api/mcp`). Run the client’s OAuth /
-   `mcp_auth` flow — **never** put Bearer tokens in `mcp.json`.
-2. **Scripts / skills / curl:** if `HOSTEDENV_TOKEN` is set and
-   `GET $API/api/auth/me` succeeds, reuse it.
-3. Otherwise ask the user to run `henv login` or create an API key in account
-   settings, then set `HOSTEDENV_TOKEN` (never echo the value).
-4. REST calls use Bearer:
-
-```bash
-auth=(-H "Authorization: Bearer $HOSTEDENV_TOKEN" -H "Content-Type: application/json")
-curl -sS "${auth[@]}" "$API/api/auth/me"
-```
-
-5. On persistent `401`, stop and re-auth — do not invent credentials.
+If the MCP server is missing or auth fails, stop and ask the user to connect /
+authenticate — do not fall back to REST.
 
 ---
 
-## 2. MCP vs REST
+## 2. MCP operations
 
-| Prefer | When |
-|--------|------|
-| **MCP** (`https://hostedenv.com/api/mcp`) | IDE agents listing/invoking control-plane tools (orgs, apps, envs, members, integrations, catalog, etc.) |
-| **REST** (`https://hostedenv.com/api`) | Frames, bespoke payloads, endpoints without MCP tools, CI scripts, or when the user already has curl examples |
+| Domain | Start with |
+|--------|------------|
+| Organizations | `list_organizations`, `get_organization`, … |
+| Members / invitations | `list_members`, `create_invitation`, … |
+| Teams | `list_teams`, `add_team_member`, … |
+| Frames | **`frames`** skill + Frames MCP tools |
 
-Decision tree and scope tables: [`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md).
+Discover tools with the client’s MCP listing before mutations. Catalog:
+https://hostedenv.com/mcp/docs/tools
 
-After MCP is connected, discover tools with the client’s MCP listing flow before
-calling platform mutations.
+Domains outside this catalog are **out of scope for this plugin** until
+promoted to MCP — do not improvise REST for them unless the user explicitly
+asks for HTTP outside the plugin skills.
 
 ---
 
-## 3. Quick platform checks (REST)
+## 3. Quick checks (MCP)
 
-```bash
-curl -sS "${auth[@]}" "$API/api/auth/me"
-curl -sS "${auth[@]}" "$API/api/organizations"
-```
-
-MCP equivalents include `get_current_user` and `list_organizations` when the
-MCP session is authenticated.
+1. Confirm the Hostedenv MCP server is connected and authenticated.
+2. Call `list_organizations`.
+3. For Frames, load **`frames`** and use Frames tools only.
 
 ---
 
 ## 4. Agent behavior checklist
 
-1. **Auth first** — OAuth via MCP client, or `HOSTEDENV_TOKEN` / `henv login` for REST.
-2. **Security** — never expose tokens, refresh tokens, or API keys in chat,
+1. **MCP only** for plugin workflows — no REST/curl fallback.
+2. **Auth first** — OAuth via MCP client; stop on `401` / disconnected server.
+3. **Security** — never expose tokens, refresh tokens, or API keys in chat,
    commits, or logs. See [`reference/auth.md`](./reference/auth.md).
-3. **Right surface** — control plane via MCP; Frames via **`frames`** skill + REST.
-4. **Public host** — use `https://hostedenv.com` unless the user explicitly
+4. **Frames** — defer to the **`frames`** skill.
+5. **Public host** — use `https://hostedenv.com` unless the user explicitly
    requests local/dev (`http://localhost:3000`).
-5. **Errors** — REST returns RFC 9457 Problem Details; treat `401` as re-auth.
 
 ---
 
@@ -103,10 +87,10 @@ MCP session is authenticated.
 | Resource | URL |
 |----------|-----|
 | Platform | https://hostedenv.com |
-| HTTP API | https://hostedenv.com/api |
 | MCP docs | https://hostedenv.com/mcp/docs |
+| MCP tools | https://hostedenv.com/mcp/docs/tools |
 | CLI | https://hostedenv.com/cli |
 | Frames product | https://hostedenv.com/products/frames |
 | Auth reference | [`reference/auth.md`](./reference/auth.md) |
-| MCP vs REST | [`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md) |
+| MCP scope | [`reference/mcp-scope.md`](./reference/mcp-scope.md) |
 | Frames skill | [`../frames/SKILL.md`](../frames/SKILL.md) |
