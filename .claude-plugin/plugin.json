@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "hostedenv",
   "displayName": "Hostedenv",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Official Hostedenv agent plugin: MCP-only for orgs, members, teams, and Frames, plus platform and Frames skills.",
   "author": {
     "name": "Hostedenv",

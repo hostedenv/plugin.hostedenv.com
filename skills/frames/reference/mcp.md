@@ -16,27 +16,18 @@ Agents must use these tools only — no REST/curl for Frames.
 | `status` | `draft` \| `published` \| `archived` |
 | `visibility` | `private` \| `unlisted` \| `public` |
 
-Ownership is **XOR**: personal (`ownerUserId`) or organization (`organizationId`).
+Ownership is **always a specific user** (`ownerUserId`). Organizations never
+own frames.
 
-## Personal
-
-| Tool | Purpose |
-|------|---------|
-| `list_frames` | List personal frames (optional `kind`, `status`, `visibility`, `query`) |
-| `get_frames_usage` | Personal quotas |
-| `create_frame` | Create personal frame (optional initial `file`) |
-
-## Organization
+## User frames
 
 | Tool | Purpose |
 |------|---------|
-| `list_organization_frames` | List org frames |
-| `create_organization_frame` | Create org frame |
-| `get_organization_frames_usage` | Org quotas |
+| `list_frames` | List the caller’s frames (optional `kind`, `status`, `visibility`, `query`) |
+| `get_frames_usage` | User quotas |
+| `create_frame` | Create a user-owned frame (optional initial `file`) |
 
-Requires `organizationId` and `frames:*` scopes on the org.
-
-## Shared frame ops (personal or org-owned)
+## Frame ops
 
 | Tool | Purpose |
 |------|---------|
@@ -59,14 +50,12 @@ Requires `organizationId` and `frames:*` scopes on the org.
 
 ## Typical workflows
 
-1. **Create + upload (personal):** `create_frame` → `put_frame_file` → `list_frame_files`
+1. **Create + upload:** `create_frame` → `put_frame_file` → `list_frame_files`
 2. **Publish share link:** `update_frame` with `status=published`, `visibility=unlisted` → share `publicId` / `get_public_frame`
-3. **Org frame:** `list_organizations` → `create_organization_frame` → file tools
-4. **New version:** `create_frame_version` → `put_frame_file` on the new current version
+3. **New version:** `create_frame_version` → `put_frame_file` on the new current version
 
 ## Notes
 
 - File bodies over MCP use **base64** (`contentBase64` in / out).
-- Quotas: personal via `get_frames_usage`; org via `get_organization_frames_usage`.
-- Soft quotas: personal 50 frames / 1 GiB; organization 500 / 20 GiB.
+- Quotas via `get_frames_usage` (soft: 50 frames / 1 GiB per user).
 - Errors use the same problem shape as the HTTP API (`isError` + JSON problem).
