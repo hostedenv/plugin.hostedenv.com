@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hostedenv": {
+      "type": "http",
+      "url": "https://hostedenv.com/api/mcp"
+    }
+  }
+}

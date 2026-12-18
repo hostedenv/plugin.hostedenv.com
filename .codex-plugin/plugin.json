@@ -1,0 +1,39 @@
+{
+  "name": "hostedenv",
+  "version": "0.1.0",
+  "description": "Official Hostedenv agent plugin: control-plane MCP, OAuth-ready HTTP config, and skills for platform APIs and Frames.",
+  "author": {
+    "name": "Hostedenv",
+    "url": "https://hostedenv.com"
+  },
+  "homepage": "https://hostedenv.com",
+  "repository": "https://github.com/hostedenv/plugin.hostedenv.com",
+  "license": "MIT",
+  "keywords": [
+    "hostedenv",
+    "mcp",
+    "skills",
+    "frames",
+    "oauth"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "interface": {
+    "displayName": "Hostedenv",
+    "shortDescription": "Hostedenv MCP, platform skill, and Frames product skill.",
+    "longDescription": "Connect agents to the Hostedenv control plane via Streamable HTTP MCP at https://hostedenv.com/api/mcp. Skills cover platform authentication, MCP vs REST, and the Frames product API.",
+    "developerName": "Hostedenv",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://hostedenv.com",
+    "logo": "./assets/logo.png",
+    "defaultPrompt": [
+      "Authenticate to Hostedenv and list my organizations with MCP.",
+      "Should I use MCP or REST for this Hostedenv task?",
+      "Help me create and publish a personal Frame."
+    ]
+  }
+}

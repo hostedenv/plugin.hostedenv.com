@@ -1,7 +1,9 @@
-# Authoring Hostedenv agent skills
+# Authoring the Hostedenv agent plugin
 
-This repository is the **public Hostedenv agent plugin** package (skills today;
-MCP / multi-client manifests next) for `npx skills` and compatible agents.
+This repository is the **public Hostedenv multi-client plugin** package:
+skills, root `mcp.json`, and client manifests for Cursor (`.cursor-plugin`),
+Claude Code (`.claude-plugin`), and Codex (`.codex-plugin`), plus installs via
+`npx skills`.
 
 ## Install (for users)
 
@@ -9,36 +11,55 @@ MCP / multi-client manifests next) for `npx skills` and compatible agents.
 npx skills add hostedenv/plugin.hostedenv.com
 ```
 
+See [README.md](./README.md) for the full Cursor / Claude / Codex / MCP matrix.
+
 ## Layout
 
 ```text
+.cursor-plugin/plugin.json
+.claude-plugin/plugin.json
+.codex-plugin/plugin.json
+mcp.json
+assets/logo.png
 skills/<skill-name>/SKILL.md
 skills/<skill-name>/reference/
 ```
 
-Each skill needs YAML frontmatter (`name`, `description`) and a clear body that
-agents can follow. Keep `reference/` for API tables and longer details.
-
-Prefer numbered top-level sections in `SKILL.md` (auth → model → workflows →
-behavior → links). Put OAuth and endpoint tables in `reference/`.
-
 ## Public catalog rules
 
-- No secrets, tokens, internal URLs, or private infra details.
-- Do not link or name private Hostedenv repositories.
-- Document the public Hostedenv HTTP API at **`https://hostedenv.com/api`**
-  (fixed production host unless the skill explicitly covers local/dev).
+- No secrets, tokens, internal URLs, or private infra in committed files.
+- Do not name internal vendors (identity, database, hosting) in skill copy.
+- **`mcp.json` is URL-only** — no `headers`, env secrets, or API keys.
+- Document production API at **`https://hostedenv.com/api`** and MCP at
+  **`https://hostedenv.com/api/mcp`** unless a skill explicitly covers local/dev.
 - Prefer product docs: [hostedenv.com/cli](https://hostedenv.com/cli),
-  [hostedenv.com/products/frames](https://hostedenv.com/products/frames),
-  [hostedenv.com/frames](https://hostedenv.com/frames).
-- Auth for interactive agents/skills/MCP: **Hostedenv OAuth** via
-  `/.well-known/oauth-authorization-server` and
-  `/.well-known/oauth-protected-resource` (MCP), plus browser
-  `/auth/sign-in` / `/auth/sign-up`. Prefer `HOSTEDENV_TOKEN` (API key) or
-  `henv login` for agents — never invent tokens or paste secrets in examples.
-  Do not name internal vendors (identity provider, database, host) in skill copy.
-- Skills that handle auth must include an explicit **agent security** section:
-  no leaking tokens/refresh tokens/passwords to chat or logs; prefer hosted
-  OAuth / API keys over pasted secrets.
-- Product skills (e.g. `frames`) should state that they are **independent
-  products on the Hostedenv platform**, not a generic platform admin skill.
+  [hostedenv.com/mcp/docs](https://hostedenv.com/mcp/docs),
+  [hostedenv.com/products/frames](https://hostedenv.com/products/frames).
+- Auth: Hostedenv OAuth via well-known AS + MCP protected-resource metadata;
+  browser `/auth/sign-in` / `/auth/sign-up`; API keys and `henv login` for
+  agents. Never invent tokens or paste secrets in examples.
+- Skills that handle auth must include an **agent security** section.
+- **Product skills** (e.g. `frames`) state they are independent products on the
+  platform, not generic admin.
+- **Platform skill** (`hostedenv`) covers auth and MCP vs REST; defer Frames
+  workflows to `frames`.
+
+## Manifest rules
+
+- Required: `name` (`hostedenv`, lowercase kebab-case).
+- All paths **relative** to repo root; no `..` or absolute paths.
+- Keep `version` in sync across the three `plugin.json` files when releasing.
+- Point all clients at `"skills": "./skills/"` and `"mcpServers": "./mcp.json"`.
+- Skills require YAML frontmatter: `name`, `description` (optional `metadata`).
+- Prefer numbered top-level sections in `SKILL.md`; put tables in `reference/`.
+
+## Changing MCP or skills
+
+1. Update `mcp.json` only when the public MCP URL or server key changes.
+2. Add product skills under `skills/<name>/`; use `hostedenv` for cross-cutting auth.
+3. Parse all `plugin.json` + `mcp.json` before release.
+4. Do not add marketplace IDs until submissions are approved.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).

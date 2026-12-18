@@ -1,56 +1,100 @@
 # plugin.hostedenv.com
 
-Hostedenv agent plugin package — skills (and soon MCP / multi-client plugin
-manifests) for Cursor, Claude Code, Codex, and the open
-[skills](https://skills.sh/) ecosystem.
+Official **Hostedenv** multi-client agent plugin: MCP for the control plane,
+platform and product **skills**, and installs for Cursor, Claude Code, Codex,
+and the open [skills](https://skills.sh/) CLI.
 
-## Install
+- **Platform:** https://hostedenv.com
+- **MCP:** https://hostedenv.com/api/mcp
+- **Package:** `hostedenv/plugin.hostedenv.com`
+
+## Install matrix
+
+| Surface | Skills | MCP | How to install |
+|---------|--------|-----|----------------|
+| **Cursor** | yes | yes | Clone this repo and enable the plugin from `.cursor-plugin/` (or copy/symlink into `~/.cursor/plugins/local/hostedenv/`). Authenticate MCP via OAuth when prompted. Marketplace listing is a follow-up. |
+| **Claude Code** | yes | yes | Point Claude Code at this directory (`.claude-plugin/plugin.json`). OAuth on first MCP use. Marketplace listing is a follow-up. |
+| **Codex** | yes | yes | Install from this repo via `.codex-plugin/plugin.json` (see Codex plugin docs). Marketplace listing is a follow-up. |
+| **npx skills** | yes | no | `npx skills add hostedenv/plugin.hostedenv.com` — skills only; add MCP separately if needed. |
+| **MCP only** | no | yes | Merge root [`mcp.json`](./mcp.json) into your client MCP config. URL only — authenticate via client OAuth. |
+
+### npx skills (quick)
 
 ```bash
 npx skills add hostedenv/plugin.hostedenv.com
-```
-
-The Skills CLI asks which agents should receive the skill (or pass
-`--agent` / `--all`).
-
-```bash
-# List skills in this repo without installing
 npx skills add hostedenv/plugin.hostedenv.com --list
-
-# Install for every detected agent, non-interactive
 npx skills add hostedenv/plugin.hostedenv.com --all
-
-# Update later
 npx skills update
 ```
 
-Browse the ecosystem at [skills.sh](https://skills.sh/).
+### MCP snippet (any client)
 
-## Catalog
+From [`mcp.json`](./mcp.json):
+
+```json
+{
+  "mcpServers": {
+    "hostedenv": {
+      "type": "http",
+      "url": "https://hostedenv.com/api/mcp"
+    }
+  }
+}
+```
+
+Do **not** put API keys or Bearer headers in committed config. Auth:
+https://hostedenv.com/mcp/docs/authentication · Connect:
+https://hostedenv.com/mcp/docs/connect
+
+### Local Cursor (dev)
+
+```bash
+git clone https://github.com/hostedenv/plugin.hostedenv.com.git
+mkdir -p ~/.cursor/plugins/local
+ln -s "$(pwd)/plugin.hostedenv.com" ~/.cursor/plugins/local/hostedenv
+```
+
+Then reload Cursor and authenticate the Hostedenv MCP server.
+
+## Skill catalog
 
 | Skill | Description |
 |-------|-------------|
-| [`frames`](./skills/frames/) | Manage **Frames** — an independent Hostedenv product for typed, versioned agent/human objects (OAuth via `https://hostedenv.com`) |
+| [`hostedenv`](./skills/hostedenv/) | Platform auth, MCP vs REST, control-plane orientation |
+| [`frames`](./skills/frames/) | **Frames** — typed, versioned agent/human objects (REST; independent product) |
 
-## Layout
+## Repository layout
 
 ```text
+.cursor-plugin/plugin.json
+.claude-plugin/plugin.json
+.codex-plugin/plugin.json
+mcp.json
+assets/logo.png
 skills/
+  hostedenv/
+    SKILL.md
+    reference/
   frames/
     SKILL.md
     reference/
-      auth.md
-      api.md
+AGENTS.md
 ```
 
-See [AGENTS.md](./AGENTS.md).
+Authoring rules: [AGENTS.md](./AGENTS.md).
 
 ## Related
 
-- Frames product: [hostedenv.com/products/frames](https://hostedenv.com/products/frames)
-- Frames library: [hostedenv.com/frames](https://hostedenv.com/frames)
-- Platform: [hostedenv.com](https://hostedenv.com)
-- CLI docs: [hostedenv.com/cli](https://hostedenv.com/cli)
+- MCP product: https://hostedenv.com/products/mcp
+- MCP docs: https://hostedenv.com/mcp/docs
+- Frames: https://hostedenv.com/products/frames
+- CLI: https://hostedenv.com/cli
+
+## Marketplace (follow-up)
+
+Cursor, Claude, and Codex marketplace IDs are **not** invented here. After each
+submission is approved, document the one-liner install (`/add-plugin`, etc.) in
+this README.
 
 ## License
 
