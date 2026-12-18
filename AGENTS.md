@@ -43,6 +43,9 @@ skills/<skill-name>/reference/
   platform, not generic admin.
 - **Platform skill** (`hostedenv`) covers auth and MCP vs REST; defer Frames
   workflows to `frames`.
+- Keep MCP scope accurate: today **organizations, members, teams, frames** only.
+  The `frames` skill must document the real MCP Frames tools (prefer MCP over
+  REST) in `skills/frames/reference/mcp.md`.
 
 ## Manifest rules
 
@@ -56,9 +59,12 @@ skills/<skill-name>/reference/
 ## Changing MCP or skills
 
 1. Update `mcp.json` only when the public MCP URL or server key changes.
-2. Add product skills under `skills/<name>/`; use `hostedenv` for cross-cutting auth.
-3. Parse all `plugin.json` + `mcp.json` before release.
-4. Do not add marketplace IDs until submissions are approved.
+2. When hostedenv.com MCP tool scope changes, update `hostedenv` + `frames`
+   skills and `reference/mcp-vs-rest.md` / `frames/reference/mcp.md` in the
+   same change.
+3. Add product skills under `skills/<name>/`; use `hostedenv` for cross-cutting auth.
+4. Parse all `plugin.json` + `mcp.json` before release.
+5. Do not add marketplace IDs until submissions are approved.
 
 ## License
 

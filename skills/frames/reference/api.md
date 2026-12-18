@@ -1,31 +1,17 @@
-# Frames — API reference
+# Frames — REST API reference
 
 Base: `https://hostedenv.com/api`  
 Auth: `Authorization: Bearer <token>` (except public GET)
 
+**Prefer MCP** when connected — see [`mcp.md`](./mcp.md). This page is the REST
+fallback for scripts, CI, and skills-only installs.
+
 Success responses return the JSON body directly. Errors use
 [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)
-(`Content-Type: application/problem+json`):
-
-```json
-{
-  "type": "https://hostedenv.com/problems/forbidden",
-  "title": "Forbidden",
-  "status": 403,
-  "detail": "…",
-  "code": "forbidden",
-  "instance": "/api/frames",
-  "requestId": "…"
-}
-```
-
-Validation failures may include `errors[]` with `{ field?, code, detail }`.
+(`Content-Type: application/problem+json`).
 
 Authenticate first — see [`auth.md`](./auth.md). Prefer `HOSTEDENV_TOKEN`
 (API key) or `henv login` (OAuth). Do not scrape browser JWTs.
-
-This reference covers **personal Frames** (`/frames`). Do not use
-organization-scoped frame paths.
 
 ---
 
@@ -42,8 +28,8 @@ organization-scoped frame paths.
 | Field | Notes |
 |-------|--------|
 | `id` | UUID |
-| `ownerUserId` | Signed-in owner (personal frames) |
-| `organizationId` | `null` for personal frames |
+| `ownerUserId` | Set for personal frames; `null` when org-owned |
+| `organizationId` | Set for org frames; `null` when personal |
 | `createdByUserId` | Always set (audit) |
 | `name`, `slug`, `description` | |
 | `kind`, `status`, `visibility` | enums above |
@@ -71,16 +57,30 @@ organization-scoped frame paths.
 | `GET` | `/frames` | List mine. Query: `q`, `kind`, `status`, `visibility` |
 | `POST` | `/frames` | Create personal frame (optional initial `file`) |
 | `GET` | `/frames/usage` | `{ context, frameCount, storageBytes, quotas }` |
-| `GET` | `/frames/:frameId` | Get if owned by caller |
-| `PATCH` | `/frames/:frameId` | Update if owned by caller |
+| `GET` | `/frames/:frameId` | Get if authorized |
+| `PATCH` | `/frames/:frameId` | Update if authorized |
 | `DELETE` | `/frames/:frameId` | Delete frame and all objects |
 | `GET` | `/frames/:frameId/versions` | List versions |
-| `POST` | `/frames/:frameId/versions` | Open next version (`currentVersion + 1`), optional `{ notes }` |
-| `GET` | `/frames/:frameId/files` | List files in `currentVersion` (or `?version=N`) |
-| `PUT` | `/frames/:frameId/files` | Upload file via JSON (`{ path, contentBase64, contentType? }`) |
-| `POST` | `/frames/:frameId/files` | Create presigned PUT URL (`{ path, contentType?, expiresInSeconds? }`) |
-| `GET` | `/frames/:frameId/files/:path` | Download file (optional `?version=N` and `?redirect=1`) |
-| `DELETE` | `/frames/:frameId/files/:path` | Delete file from `currentVersion` |
+| `POST` | `/frames/:frameId/versions` | Open next version, optional `{ notes }` |
+| `GET` | `/frames/:frameId/files` | List files (`?version=N` optional) |
+| `PUT` | `/frames/:frameId/files` | Upload JSON (`path`, `contentBase64`, `contentType?`) |
+| `POST` | `/frames/:frameId/files` | Presigned PUT URL |
+| `GET` | `/frames/:frameId/files/:path` | Download (`?version=N`, `?redirect=1`) |
+| `DELETE` | `/frames/:frameId/files/:path` | Delete from `currentVersion` |
+| `GET` | `/frames/:frameId/comments` | List comments (`?version=N`) |
+| `POST` | `/frames/:frameId/comments` | Create comment |
+| `PATCH` | `/frames/:frameId/comments/:commentId` | Update comment |
+| `DELETE` | `/frames/:frameId/comments/:commentId` | Delete comment |
+
+## Organization endpoints
+
+| Method | Path | Notes |
+|--------|------|-------|
+| `GET` | `/organizations/:orgId/frames` | List org frames (same query filters) |
+| `POST` | `/organizations/:orgId/frames` | Create org frame |
+| `GET` | `/organizations/:orgId/frames/usage` | Org quotas |
+
+Shared frame ops still use `/frames/:frameId/...` after create.
 
 ### Create body
 
@@ -133,10 +133,11 @@ not archived. Otherwise `404`.
 | Context | maxFrames | maxStorageBytes |
 |---------|-----------|-----------------|
 | Personal | 50 | 1 GiB |
+| Organization | 500 | 20 GiB |
 
 ---
 
 ## Current limitations
 
-- Personal ownership only in this skill.
+- Ownership is user **or** organization (XOR); no dual ownership.
 - No user↔user ACL; sharing is owner + link visibility only.

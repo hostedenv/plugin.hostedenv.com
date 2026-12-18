@@ -4,24 +4,26 @@ description: >-
   Authenticate to Hostedenv (OAuth, API keys, henv login) and choose between
   MCP tools and the public HTTP API. Use when the user mentions Hostedenv,
   hostedenv.com, HOSTEDENV_TOKEN, henv login, control plane, organizations,
-  environments, applications, Hostedenv MCP, or /api/mcp — before platform admin
-  work. For Frames objects, switch to the frames skill.
+  members, teams, Hostedenv MCP, or /api/mcp — before platform work. For Frames
+  objects and MCP frame tools, switch to the frames skill.
 metadata:
   author: hostedenv
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/hostedenv/plugin.hostedenv.com
   platform: https://hostedenv.com
 ---
 
 # Hostedenv (platform)
 
-[Hostedenv](https://hostedenv.com) is the control plane for organizations,
-applications, environments, solutions, standards, integrations, and related
-platform APIs. **This skill is platform-wide** — not a single product surface.
+[Hostedenv](https://hostedenv.com) is the control plane and product host. **This
+skill is platform-wide** — auth, MCP vs REST, and orientation.
 
-**Frames** is a separate product on the same platform. Use the **`frames`**
-skill for personal Frames (`/api/frames`). MCP today covers the control plane,
-not Frames — see [`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md).
+**MCP scope today:** organizations, members, teams, and Frames. Other platform
+domains remain REST until promoted. Details:
+[`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md).
+
+**Frames** is a product surface with its own skill. Use **`frames`** for create/
+list/publish/file workflows (MCP-first).
 
 Install the full plugin (skills + MCP config):
 
@@ -64,25 +66,26 @@ curl -sS "${auth[@]}" "$API/api/auth/me"
 
 | Prefer | When |
 |--------|------|
-| **MCP** (`https://hostedenv.com/api/mcp`) | IDE agents listing/invoking control-plane tools (orgs, apps, envs, members, integrations, catalog, etc.) |
-| **REST** (`https://hostedenv.com/api`) | Frames, bespoke payloads, endpoints without MCP tools, CI scripts, or when the user already has curl examples |
+| **MCP** (`https://hostedenv.com/api/mcp`) | IDE agents for **orgs, members, teams, Frames** |
+| **REST** (`https://hostedenv.com/api`) | Domains not in MCP, CI scripts, or user-supplied curl |
 
 Decision tree and scope tables: [`reference/mcp-vs-rest.md`](./reference/mcp-vs-rest.md).
 
 After MCP is connected, discover tools with the client’s MCP listing flow before
-calling platform mutations.
+calling mutations.
 
 ---
 
-## 3. Quick platform checks (REST)
+## 3. Quick platform checks
+
+**MCP (preferred when connected):** `list_organizations`
+
+**REST:**
 
 ```bash
 curl -sS "${auth[@]}" "$API/api/auth/me"
 curl -sS "${auth[@]}" "$API/api/organizations"
 ```
-
-MCP equivalents include `get_current_user` and `list_organizations` when the
-MCP session is authenticated.
 
 ---
 
@@ -91,7 +94,8 @@ MCP session is authenticated.
 1. **Auth first** — OAuth via MCP client, or `HOSTEDENV_TOKEN` / `henv login` for REST.
 2. **Security** — never expose tokens, refresh tokens, or API keys in chat,
    commits, or logs. See [`reference/auth.md`](./reference/auth.md).
-3. **Right surface** — control plane via MCP; Frames via **`frames`** skill + REST.
+3. **Right surface** — orgs/members/teams/Frames via MCP when available; other
+   domains via REST; Frames product flows via **`frames`**.
 4. **Public host** — use `https://hostedenv.com` unless the user explicitly
    requests local/dev (`http://localhost:3000`).
 5. **Errors** — REST returns RFC 9457 Problem Details; treat `401` as re-auth.
@@ -105,6 +109,7 @@ MCP session is authenticated.
 | Platform | https://hostedenv.com |
 | HTTP API | https://hostedenv.com/api |
 | MCP docs | https://hostedenv.com/mcp/docs |
+| MCP tools | https://hostedenv.com/mcp/docs/tools |
 | CLI | https://hostedenv.com/cli |
 | Frames product | https://hostedenv.com/products/frames |
 | Auth reference | [`reference/auth.md`](./reference/auth.md) |
