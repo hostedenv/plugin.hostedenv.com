@@ -4,11 +4,11 @@ description: >-
   Create, list, update, version, publish, and delete Hostedenv Frames via MCP
   tools only. Use when the user mentions Frames, Hostedenv Frames, publicId
   share links, unlisted/public visibility, frame quotas, frame versions, frame
-  comments, or asks the agent to create/manage messages, contexts, results,
-  documents, HTML pages, or files as Frames.
+  comments, or asks the agent to create/manage Text, Markdown, Rich Text
+  (HTML), or Web App (HTML + JSON API / SQLite) artifacts as Frames.
 metadata:
   author: hostedenv
-  version: "0.3.0"
+  version: "0.4.0"
   homepage: https://github.com/hostedenv/plugin.hostedenv.com
   product: https://hostedenv.com/products/frames
 ---
@@ -16,19 +16,19 @@ metadata:
 # Frames
 
 **Frames** is an independent product on the [Hostedenv](https://hostedenv.com)
-platform: typed, versioned objects for communication between agents and humans
-(messages, contexts, results, documents, HTML, files).
+platform: typed, versioned objects for communication between agents and humans:
+
+- `text` — **Text** (plain text)
+- `markdown` — **Markdown**
+- `rich_text` — **Rich Text** (HTML)
+- `web_app` — **Web App** (HTML + JSON API / SQLite)
 
 **Agents use MCP only** for Frames. Do not call the HTTP API, invent curl
 workflows, or fall back to REST. Tool catalog:
 [`reference/mcp.md`](./reference/mcp.md) · live list:
 https://hostedenv.com/mcp/docs/tools
 
-Install the plugin (skills + MCP):
-
-```bash
-npx skills add hostedenv/plugin.hostedenv.com
-```
+Install the plugin (skills + MCP) from https://github.com/hostedenv/plugin.hostedenv.com.
 
 ---
 
@@ -67,8 +67,8 @@ Discover tools with the client’s MCP listing, then call by name.
 
 ### List / create
 
-- `list_frames` — optional `kind`, `status`, `visibility`, `query`
-- `create_frame` — `name`, optional `slug`, `description`, `kind`, `tags`, `file`
+- `list_frames` — optional `kind` (`text` | `markdown` | `rich_text` | `web_app`), `status`, `visibility`, `query`
+- `create_frame` — `name`, optional `slug`, `description`, `kind` (`text` | `markdown` | `rich_text` | `web_app`, default `text`), `tags`, `file`
 - `get_frames_usage` — quotas
 
 ### Files, versions, publish

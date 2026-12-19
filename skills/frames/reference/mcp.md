@@ -12,9 +12,15 @@ Agents must use these tools only — no REST/curl for Frames.
 
 | Field | Values |
 |-------|--------|
-| `kind` | `message` \| `context` \| `result` \| `document` \| `file` \| `html` |
+| `kind` | `text` \| `markdown` \| `rich_text` \| `web_app` |
 | `status` | `draft` \| `published` \| `archived` |
 | `visibility` | `private` \| `unlisted` \| `public` |
+
+Frame kinds:
+- `text`: Plain text
+- `markdown`: Markdown document
+- `rich_text`: Rich Text (HTML)
+- `web_app`: Web App (HTML + JSON API / SQLite)
 
 Ownership is **always a specific user** (`ownerUserId`). Organizations never
 own frames.
@@ -25,7 +31,7 @@ own frames.
 |------|---------|
 | `list_frames` | List the caller’s frames (optional `kind`, `status`, `visibility`, `query`) |
 | `get_frames_usage` | User quotas |
-| `create_frame` | Create a user-owned frame (optional initial `file`) |
+| `create_frame` | Create a user-owned frame (optional `kind`, default `text`, and optional initial `file`) |
 
 ## Frame ops
 
