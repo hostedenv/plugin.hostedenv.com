@@ -1,7 +1,7 @@
 {
   "name": "hostedenv",
   "displayName": "Hostedenv",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Official Hostedenv agent plugin: MCP-only for orgs, members, teams, and Frames, plus platform and Frames skills.",
   "author": {
     "name": "Hostedenv",
