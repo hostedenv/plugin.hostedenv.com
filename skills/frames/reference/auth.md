@@ -9,6 +9,7 @@ headers from these skills.
 | Purpose | URL |
 |---------|-----|
 | Product host | `https://hostedenv.com` |
+| Frames public CDN | `https://public.hostedenv.com` |
 | MCP endpoint | `https://hostedenv.com/api/mcp` |
 | OAuth AS metadata | `https://hostedenv.com/.well-known/oauth-authorization-server` |
 | OAuth protected-resource metadata (MCP) | `https://hostedenv.com/.well-known/oauth-protected-resource/api/mcp` |

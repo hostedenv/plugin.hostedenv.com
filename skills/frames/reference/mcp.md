@@ -57,11 +57,13 @@ own frames.
 ## Typical workflows
 
 1. **Create + upload:** `create_frame` → `put_frame_file` → `list_frame_files`
-2. **Publish share link:** `update_frame` with `status=published`, `visibility=unlisted` → share `publicId` / `get_public_frame`
+2. **Publish share link:** `update_frame` with `status=published`, `visibility=unlisted` → share `https://hostedenv.com/frames/{frameId}` and `publicId` / `get_public_frame`
 3. **New version:** `create_frame_version` → `put_frame_file` on the new current version
 
 ## Notes
 
 - File bodies over MCP use **base64** (`contentBase64` in / out).
+- Published and unlisted files are served from `https://public.hostedenv.com/frames/{frameId}/v{version}/{path}`.
+- Agent file access stays on MCP (`get_frame_file` / `create_frame_download_url`).
 - Quotas via `get_frames_usage` (soft: 50 frames / 1 GiB per user).
 - Errors use the same problem shape as the HTTP API (`isError` + JSON problem).

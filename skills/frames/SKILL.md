@@ -8,7 +8,7 @@ description: >-
   (HTML), or Web App (HTML + JSON API / SQLite) artifacts as Frames.
 metadata:
   author: hostedenv
-  version: "0.4.0"
+  version: "0.4.1"
   homepage: https://github.com/hostedenv/plugin.hostedenv.com
   product: https://hostedenv.com/products/frames
 ---
@@ -80,6 +80,8 @@ Discover tools with the client’s MCP listing, then call by name.
 - New version: `create_frame_version` then upload to the new current version
 - Publish: `update_frame` with `status=published` and `visibility=unlisted|public`
 - Share metadata: `get_public_frame` with `publicId`
+- Share page: `https://hostedenv.com/frames/{frameId}`
+- Public files: `https://public.hostedenv.com/frames/{frameId}/v{version}/{path}`
 - Comments: `list_frame_comments`, `create_frame_comment`, `update_frame_comment`, `delete_frame_comment`
 
 ---
@@ -102,6 +104,8 @@ Discover tools with the client’s MCP listing, then call by name.
 |----------|-----|
 | Frames product | https://hostedenv.com/products/frames |
 | Frames library (signed-in) | https://hostedenv.com/frames |
+| Frames viewer | https://hostedenv.com/frames/{frameId} |
+| Frames public CDN | https://public.hostedenv.com/frames/{frameId}/v{version}/{path} |
 | MCP tools | https://hostedenv.com/mcp/docs/tools |
 | Sign in | https://hostedenv.com/auth/sign-in |
 | MCP tools reference | [`reference/mcp.md`](./reference/mcp.md) |

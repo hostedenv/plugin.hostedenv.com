@@ -8,7 +8,7 @@ description: >-
   frames skill.
 metadata:
   author: hostedenv
-  version: "0.2.1"
+  version: "0.2.2"
   homepage: https://github.com/hostedenv/plugin.hostedenv.com
   platform: https://hostedenv.com
 ---
@@ -91,6 +91,7 @@ asks for HTTP outside the plugin skills.
 | MCP tools | https://hostedenv.com/mcp/docs/tools |
 | CLI | https://hostedenv.com/cli |
 | Frames product | https://hostedenv.com/products/frames |
+| Frames public CDN | https://public.hostedenv.com |
 | Auth reference | [`reference/auth.md`](./reference/auth.md) |
 | MCP scope | [`reference/mcp-scope.md`](./reference/mcp-scope.md) |
 | Frames skill | [`../frames/SKILL.md`](../frames/SKILL.md) |

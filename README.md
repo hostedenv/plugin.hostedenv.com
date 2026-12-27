@@ -94,6 +94,7 @@ Authoring rules: [AGENTS.md](./AGENTS.md).
 - MCP product: https://hostedenv.com/products/mcp
 - MCP docs: https://hostedenv.com/mcp/docs
 - Frames: https://hostedenv.com/products/frames
+- Frames public CDN: https://public.hostedenv.com
 - CLI: https://hostedenv.com/cli
 
 ## Marketplace (follow-up)
